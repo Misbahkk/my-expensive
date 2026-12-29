@@ -19,7 +19,7 @@
   <nav id="nav">
     <button data-tab="home" aria-current="page">Dashboard</button>
     <button data-tab="entries">Entries</button>
-    <button data-tab="amanat">Amanat</button>
+    <button data-tab="amanat">People</button>
     <button data-tab="report">Report</button>
     <button data-tab="settings">Settings</button>
   </nav>
@@ -36,29 +36,29 @@
   <!-- DASHBOARD -->
   <section data-view="home">
     <div class="hero card">
-      <span>Meri total savings</span>
+      <span>My total savings</span>
       <b id="own">Rs 0</b>
       <small id="ownNote"></small>
     </div>
     <div class="stats">
       <div class="card"><span>Income</span><b id="mIncome" class="good"></b></div>
       <div class="card"><span>Expense</span><b id="mExpense" class="bad"></b></div>
-      <div class="card"><span>Is mahine bachat</span><b id="mSaved"></b></div>
-      <div class="card"><span>Logon ki amanat</span><b id="held"></b></div>
+      <div class="card"><span>Saved this month</span><b id="mSaved"></b></div>
+      <div class="card"><span>Held for others</span><b id="held"></b></div>
     </div>
-    <div class="card cashline"><span>Account + cash mein total hona chahiye</span><b id="cash"></b></div>
+    <div class="card cashline"><span>Total that should be in your account + cash</span><b id="cash"></b></div>
 
     <div class="card">
-      <h2 id="formTitle">Nayi entry</h2>
+      <h2 id="formTitle">New entry</h2>
       <div class="seg" id="types">
         <button type="button" data-type="expense" aria-pressed="true">Expense</button>
         <button type="button" data-type="income" aria-pressed="false">Income</button>
-        <button type="button" data-type="in" aria-pressed="false">Amanat mili</button>
-        <button type="button" data-type="out" aria-pressed="false">Wapas / diya</button>
+        <button type="button" data-type="in" aria-pressed="false">Money received</button>
+        <button type="button" data-type="out" aria-pressed="false">Money given</button>
       </div>
       <p class="hint" id="typeHint"></p>
       <form id="entry" class="grid" novalidate>
-        <label>Amount (Rs)<input id="amt" inputmode="decimal" autocomplete="off" placeholder="500 ya 30k"></label>
+        <label>Amount (Rs)<input id="amt" inputmode="decimal" autocomplete="off" placeholder="500 or 30k"></label>
         <label>Date<input id="date" type="date"></label>
         <label><span id="nameLabel">Category</span><input id="name" list="names" maxlength="60" autocomplete="off"></label>
         <label>Note (optional)<input id="note" maxlength="120" autocomplete="off"></label>
@@ -70,20 +70,20 @@
     </div>
 
     <div class="card">
-      <h2>Is mahine kharcha kahan hua</h2>
+      <h2>Where the money went this month</h2>
       <div id="cats"></div>
     </div>
 
     <div class="card">
-      <h2>Alag rakhi hui savings</h2>
-      <p class="hint">Kisi maqsad ke liye (Qurbani, safar, emergency). Yeh paise total savings ke andar hi rehte hain.</p>
+      <h2>Savings set aside</h2>
+      <p class="hint">For a goal such as Qurbani, travel or emergencies. This money still counts in your total savings.</p>
       <ul id="goals" class="list"></ul>
       <form id="asideForm" class="grid" novalidate>
-        <label>Maqsad<input id="goal" list="goalNames" maxlength="60" placeholder="Qurbani" autocomplete="off"></label>
+        <label>Goal<input id="goal" list="goalNames" maxlength="60" placeholder="Qurbani" autocomplete="off"></label>
         <label>Amount (Rs)<input id="goalAmt" inputmode="decimal" autocomplete="off"></label>
         <datalist id="goalNames"></datalist>
-        <button class="primary" value="add">Alag rakhein</button>
-        <button value="remove">Wapas nikalein</button>
+        <button class="primary" value="add">Set aside</button>
+        <button value="remove">Take back</button>
         <p class="full msg" id="goalMsg" role="status"></p>
       </form>
     </div>
@@ -92,12 +92,12 @@
   <!-- ENTRIES -->
   <section data-view="entries" hidden>
     <div class="card">
-      <div class="row"><h2>Is mahine ki entries</h2><button id="xlsMonth" class="primary">⬇ Excel (month)</button></div>
+      <div class="row"><h2>Entries this month</h2><button id="xlsMonth" class="primary">⬇ Excel (month)</button></div>
       <div class="grid">
-        <label>Search<input id="search" type="search" placeholder="Category ya note"></label>
+        <label>Search<input id="search" type="search" placeholder="Category or note"></label>
         <label>Type<select id="filter">
           <option value="">All</option><option value="expense">Expense</option><option value="income">Income</option>
-          <option value="in">Amanat mili</option><option value="out">Amanat wapas / diya</option><option value="aside">Alag rakhe</option>
+          <option value="in">Money received</option><option value="out">Money given</option><option value="aside">Set aside</option>
         </select></label>
       </div>
       <ul id="list" class="list"></ul>
@@ -107,8 +107,8 @@
   <!-- AMANAT -->
   <section data-view="amanat" hidden>
     <div class="stats">
-      <div class="card"><span>Mujhe dene hain (amanat)</span><b id="pHeld"></b></div>
-      <div class="card"><span>Mujhe lene hain</span><b id="pOwed"></b></div>
+      <div class="card"><span>I have to return</span><b id="pHeld"></b></div>
+      <div class="card"><span>Others owe me</span><b id="pOwed"></b></div>
     </div>
     <div id="people"></div>
   </section>
@@ -117,25 +117,25 @@
   <section data-view="report" hidden>
     <div class="card">
       <div class="row"><h2>Monthly savings</h2>
-        <select id="range" aria-label="Kitne mahine">
+        <select id="range" aria-label="Number of months">
           <option value="2">Last 2 months</option><option value="3">Last 3 months</option>
           <option value="5">Last 5 months</option><option value="12">Last 12 months</option><option value="0" selected>All</option>
         </select>
       </div>
       <p class="big" id="rangeTotal"></p>
       <div class="scroll"><table>
-        <thead><tr><th>Month</th><th>Income</th><th>Expense</th><th>Bachat</th></tr></thead>
+        <thead><tr><th>Month</th><th>Income</th><th>Expense</th><th>Saved</th></tr></thead>
         <tbody id="rows"></tbody>
       </table></div>
-      <button id="xlsAll" class="primary wide">⬇ Excel (poora record)</button>
+      <button id="xlsAll" class="primary wide">⬇ Excel (all records)</button>
     </div>
   </section>
 
   <!-- SETTINGS -->
   <section data-view="settings" hidden>
     <div class="card">
-      <h2>Pehle se mojood savings</h2>
-      <p class="hint">App shuru karne se pehle jo aap ke apne paise jama the. Sirf ek dafa likhein.</p>
+      <h2>Opening savings</h2>
+      <p class="hint">Your own money saved before you started using this app. Enter it once.</p>
       <form id="openForm" class="grid" novalidate>
         <label>Amount (Rs)<input id="opening" inputmode="decimal" autocomplete="off"></label>
         <button class="primary end">Save</button>
@@ -144,7 +144,7 @@
     </div>
     <div class="card">
       <h2>Cloud backup (private GitHub repo)</h2>
-      <p class="hint">Data aap ki apni private repo mein bhi save hota hai, is liye browser saaf ho ya phone badal jaye to wapas aa jata hai. Steps README mein hain.</p>
+      <p class="hint">Your data is also saved in your own private repository, so you can get it back if you clear the browser or change phones. See the README for the steps.</p>
       <form id="cloudForm" class="grid" novalidate>
         <label class="full">Data repo (username/repo)<input id="repo" placeholder="username/khata-data" autocomplete="off" spellcheck="false"></label>
         <label class="full">Fine-grained token<input id="token" type="password" autocomplete="off"></label>
@@ -155,7 +155,7 @@
     </div>
     <div class="card">
       <h2>Backup file</h2>
-      <p class="hint">Restore purana data mitata nahi, backup ko maujooda data ke saath jorta hai.</p>
+      <p class="hint">Restoring does not erase anything; it merges the backup with your current data.</p>
       <div class="grid">
         <button id="backup" class="primary">⬇ Backup download</button>
         <label class="btn">⬆ Restore backup<input id="restore" type="file" accept=".json,application/json" hidden></label>

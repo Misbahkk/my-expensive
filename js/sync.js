@@ -17,9 +17,9 @@
     });
     if (res.ok) return res.json();
     const err = new Error(
-      res.status === 401 ? "Token galat hai ya expire ho gaya." :
-      res.status === 403 ? "Token ko is repo mein likhne ki ijazat nahi." :
-      res.status === 404 ? "Repo nahi mili. Naam (username/repo) aur token check karein." :
+      res.status === 401 ? "The token is wrong or has expired." :
+      res.status === 403 ? "The token is not allowed to write to this repo." :
+      res.status === 404 ? "Repo not found. Check the name (username/repo) and the token." :
       "GitHub error " + res.status);
     err.status = res.status;
     throw err;
@@ -28,7 +28,7 @@
   /* Downloads the cloud copy, merges it with local data and uploads the result if it differs. */
   async function sync(cfg, getLocal, setLocal) {
     const repo = await api(cfg, "");
-    if (!repo.private) throw new Error("Yeh repo PUBLIC hai. Data ke liye private repo banayein.");
+    if (!repo.private) throw new Error("This repo is PUBLIC. Create a private repo for your data.");
     for (let attempt = 0; ; attempt++) {
       let sha, remote = Khata.empty();
       try {

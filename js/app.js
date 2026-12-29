@@ -17,10 +17,10 @@
   const newId = () => Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
 
   const TYPES = {
-    expense: { label: "Category", hint: "Aap ka apna kharcha.", ph: "Khana, Rent, Petrol… (jo chahein)" },
-    income: { label: "Kahan se", hint: "Aap ki apni income.", ph: "Salary, Freelance…" },
-    in: { label: "Kis ne diye", hint: "Kisi ne paise aap ke paas rakhwaye (ya udhaar wapas kiya). Yeh aap ki savings mein shamil nahi hote.", ph: "Naam" },
-    out: { label: "Kis ko diye", hint: "Aap ne amanat wapas di (ya udhaar diya).", ph: "Naam" }
+    expense: { label: "Category", hint: "Your own spending.", ph: "Food, Rent, Fuel… (anything you like)" },
+    income: { label: "Source", hint: "Your own income.", ph: "Salary, Freelance…" },
+    in: { label: "Received from", hint: "Someone gave you money to keep (or repaid a loan). It is not counted in your savings.", ph: "Name" },
+    out: { label: "Given to", hint: "You returned their money (or gave a loan).", ph: "Name" }
   };
 
   let db = load(), month = today().slice(0, 7), type = "expense", editing = null;
@@ -35,7 +35,7 @@
   }
   function persist() {
     try { localStorage.setItem(STORE, JSON.stringify(db)); return true; }
-    catch (e) { status("Browser data save nahi kar pa raha! Backup download karein.", true); return false; }
+    catch (e) { status("The browser cannot save data! Download a backup.", true); return false; }
   }
   function commit(record) {
     db = K.merge(load(), db); // keeps changes made in another open tab
@@ -52,24 +52,24 @@
   let timer = null, running = false, again = false;
   function status(text, bad) { $("status").textContent = text; $("status").className = bad ? "bad" : ""; }
   function scheduleSync() {
-    if (!cloud()) return status("Is device par save hai");
+    if (!cloud()) return status("Saved on this device");
     status("Saving…");
     clearTimeout(timer);
     timer = setTimeout(runSync, 1500);
   }
   async function runSync() {
     const cfg = cloud();
-    if (!cfg) return status("Is device par save hai");
+    if (!cfg) return status("Saved on this device");
     if (running) { again = true; return; }
     running = true;
     status("Syncing…");
     try {
       await Sync.sync(cfg, () => db, merged => { db = K.merge(db, merged); persist(); render(); });
-      status("✓ Cloud par save ho gaya");
+      status("✓ Saved to cloud");
       $("cloudMsg").textContent = "Connected: " + cfg.repo;
     } catch (e) {
-      const text = navigator.onLine ? e.message : "Internet nahi hai";
-      status("Cloud sync nahi hua (device par save hai)", true);
+      const text = navigator.onLine ? e.message : "No internet connection";
+      status("Cloud sync failed (saved on this device)", true);
       $("cloudMsg").textContent = text;
     }
     running = false;
@@ -82,7 +82,7 @@
     b.type = "button";
     b.onclick = () => {
       if (b.dataset.sure) return action();
-      b.dataset.sure = 1; b.textContent = "Pakka delete?"; b.className = "small danger";
+      b.dataset.sure = 1; b.textContent = "Confirm delete?"; b.className = "small danger";
       setTimeout(() => { delete b.dataset.sure; b.textContent = "Delete"; b.className = "small"; }, 3000);
     };
     return b;
@@ -119,7 +119,7 @@
     $("mname").textContent = mlabel(month);
 
     $("own").textContent = rs(pos.own);
-    $("ownNote").textContent = pos.aside ? "Alag rakhe: " + rs(pos.aside) + " · Azad: " + rs(pos.free) : "Sirf aap ke apne paise, amanat shamil nahi";
+    $("ownNote").textContent = pos.aside ? "Set aside: " + rs(pos.aside) + " · Free: " + rs(pos.free) : "Only your own money, not money held for others";
     $("mIncome").textContent = rs(s.income);
     $("mExpense").textContent = rs(s.expense);
     $("mSaved").textContent = rs(s.saved);
@@ -137,7 +137,7 @@
       box.append(top, bar);
       return box;
     }));
-    if (!groups.length) $("cats").append(el("p", "Is mahine abhi koi expense nahi.", "muted"));
+    if (!groups.length) $("cats").append(el("p", "No expenses this month yet.", "muted"));
 
     const goals = K.byName(all, "aside").filter(g => g.amt !== 0);
     $("goals").replaceChildren(...goals.map(g => {
@@ -152,7 +152,7 @@
     const q = $("search").value.trim().toLowerCase(), f = $("filter").value;
     const shown = s.list.filter(r => (!f || r.type === f) && (!q || (r.name + " " + r.note).toLowerCase().includes(q)));
     $("list").replaceChildren(...shown.map(r => item(r)));
-    if (!shown.length) $("list").append(none("Koi entry nahi mili."));
+    if (!shown.length) $("list").append(none("No entries found."));
 
     renderPeople(all);
     renderReport();
@@ -164,13 +164,13 @@
     const list = K.people(all);
     $("people").replaceChildren(...list.map(p => {
       const card = el("div", null, "card"), top = el("div", null, "row"), who = el("div");
-      who.append(el("h2", p.name), el("small", "Diye " + rs(p.got) + " · Le gaye " + rs(p.gave), "muted"));
+      who.append(el("h2", p.name), el("small", "Received " + rs(p.got) + " · Given " + rs(p.gave), "muted"));
       const bal = el("div", null, "right");
-      bal.append(el("b", rs(Math.abs(p.balance))), el("small", p.balance > 0 ? "baqi un ke (mere paas)" : p.balance < 0 ? "mujhe lene hain" : "hisaab barabar", "muted"));
+      bal.append(el("b", rs(Math.abs(p.balance))), el("small", p.balance > 0 ? "still with me" : p.balance < 0 ? "owes me" : "settled", "muted"));
       top.append(who, bal);
 
       const acts = el("div", null, "grid");
-      for (const [t, label] of [["in", "+ Aur paise diye"], ["out", "− Paise le gaye"]]) {
+      for (const [t, label] of [["in", "+ Money received"], ["out", "− Money given"]]) {
         const b = el("button", label);
         b.onclick = () => { resetForm(); setType(t); $("name").value = p.name; showTab("home"); $("amt").focus(); };
         acts.append(b);
@@ -178,18 +178,18 @@
       const det = el("details"), ul = el("ul", null, "list");
       det.dataset.name = p.name;
       det.open = open.has(p.name);
-      ul.append(...[...p.history].reverse().map(h => item(h, "Baqi us waqt: " + rs(h.balance))));
-      det.append(el("summary", "Poora hisaab (" + p.history.length + ")"), ul);
+      ul.append(...[...p.history].reverse().map(h => item(h, "Balance then: " + rs(h.balance))));
+      det.append(el("summary", "Full history (" + p.history.length + ")"), ul);
       card.append(top, acts, det);
       return card;
     }));
-    if (!list.length) $("people").append(el("p", "Abhi koi amanat nahi. Dashboard se “Amanat mili” choose karke add karein.", "card muted"));
+    if (!list.length) $("people").append(el("p", "Nothing here yet. Choose “Money received” on the Dashboard to add someone.", "card muted"));
   }
 
   function renderReport() {
     const count = +$("range").value, rows = K.report(db, today().slice(0, 7) > month ? today().slice(0, 7) : month, count);
     const saved = rows.reduce((t, r) => t + r.saved, 0);
-    $("rangeTotal").textContent = rows.length ? rows.length + " mahine ki bachat: " + rs(saved) : "Abhi koi data nahi.";
+    $("rangeTotal").textContent = rows.length ? rows.length + " month(s), total saved: " + rs(saved) : "No data yet.";
     $("rows").replaceChildren(...[...rows].reverse().map(r => {
       const tr = el("tr"), first = el("td"), b = el("button", mlabel(r.month), "link");
       b.onclick = () => { month = r.month; resetForm(); render(); showTab("entries"); };
@@ -221,7 +221,7 @@
     editing = r.id;
     setType(r.type);
     $("amt").value = r.amt; $("date").value = r.date; $("name").value = r.name; $("note").value = r.note;
-    $("formTitle").textContent = "Entry edit karein";
+    $("formTitle").textContent = "Edit entry";
     $("save").textContent = "Save changes";
     $("cancel").hidden = false;
     showTab("home");
@@ -232,15 +232,15 @@
     e.preventDefault();
     const amt = K.parseAmount($("amt").value), date = $("date").value, name = $("name").value.trim();
     const fail = text => { $("msg").textContent = text; $("msg").className = "full msg bad"; };
-    if (!amt) return fail("Amount likhein, jaise 500 ya 30k.");
-    if (!date) return fail("Date choose karein.");
-    if (!name) return fail(TYPES[type].label + " likhein.");
+    if (!amt) return fail("Enter an amount, for example 500 or 30k.");
+    if (!date) return fail("Choose a date.");
+    if (!name) return fail("Fill in: " + TYPES[type].label + ".");
     const record = { id: editing || newId(), type, amt, date, name, note: $("note").value.trim(), at: Date.now() };
     month = date.slice(0, 7);
     const wasEditing = editing;
     resetForm();
     if (commit(record)) {
-      $("msg").textContent = "✓ " + rs(amt) + (wasEditing ? " update ho gaya." : " save ho gaya (" + name + ").");
+      $("msg").textContent = "✓ " + rs(amt) + (wasEditing ? " updated." : " saved (" + name + ").");
       $("msg").className = "full msg good";
     }
   };
@@ -249,41 +249,41 @@
     e.preventDefault();
     const amt = K.parseAmount($("goalAmt").value), name = $("goal").value.trim();
     const out = e.submitter && e.submitter.value === "remove";
-    if (!amt || !name) return void ($("goalMsg").textContent = "Maqsad aur amount dono likhein.");
+    if (!amt || !name) return void ($("goalMsg").textContent = "Enter both a goal and an amount.");
     if (out) {
       const have = K.byName(K.live(db), "aside").find(g => g.name.toLowerCase() === name.toLowerCase());
-      if (!have || have.amt < amt) return void ($("goalMsg").textContent = "Is maqsad mein itne paise nahi hain.");
+      if (!have || have.amt < amt) return void ($("goalMsg").textContent = "This goal does not have that much money.");
     }
-    commit({ id: newId(), type: "aside", amt: out ? -amt : amt, date: defaultDate(), name, note: out ? "Wapas nikale" : "", at: Date.now() });
+    commit({ id: newId(), type: "aside", amt: out ? -amt : amt, date: defaultDate(), name, note: out ? "Taken back" : "", at: Date.now() });
     $("goalAmt").value = "";
-    $("goalMsg").textContent = "✓ " + rs(amt) + (out ? " wapas nikale." : " alag rakh diye.");
+    $("goalMsg").textContent = "✓ " + rs(amt) + (out ? " taken back." : " set aside.");
   };
 
   $("openForm").onsubmit = e => {
     e.preventDefault();
     const text = $("opening").value.trim();
     const amt = text === "" || text === "0" ? 0 : K.parseAmount(text);
-    if (amt === null) return void ($("openMsg").textContent = "Sirf amount likhein.");
+    if (amt === null) return void ($("openMsg").textContent = "Enter an amount only.");
     db.opening = { amt, at: Date.now() };
     $("opening").blur();
-    if (commit()) $("openMsg").textContent = "✓ Save ho gaya.";
+    if (commit()) $("openMsg").textContent = "✓ Saved.";
   };
 
   $("cloudForm").onsubmit = e => {
     e.preventDefault();
     const repo = $("repo").value.trim().replace(/^https:\/\/github\.com\//, "").replace(/(\.git|\/)$/, "");
     const token = $("token").value.trim() || (cloud() || {}).token;
-    if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) return void ($("cloudMsg").textContent = "Repo (username/repo) aur token dono likhein.");
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) return void ($("cloudMsg").textContent = "Enter both the repo (username/repo) and the token.");
     localStorage.setItem(CLOUD, JSON.stringify({ repo, token }));
     $("token").value = "";
-    $("cloudMsg").textContent = "Check ho raha hai…";
+    $("cloudMsg").textContent = "Checking…";
     runSync();
   };
   $("disconnect").onclick = () => {
     localStorage.removeItem(CLOUD);
     $("repo").value = $("token").value = "";
-    $("cloudMsg").textContent = "Disconnect ho gaya. Data is device par maujood hai.";
-    status("Is device par save hai");
+    $("cloudMsg").textContent = "Disconnected. Your data is still on this device.";
+    status("Saved on this device");
   };
 
   /* ---------- files ---------- */
@@ -305,7 +305,7 @@
   $("backup").onclick = () => {
     download(JSON.stringify(db, null, 1), "mera-khata-backup-" + today() + ".json", "application/json");
     localStorage.setItem(BACKED, Date.now());
-    $("backupMsg").textContent = "✓ Backup download ho gaya. Isay Google Drive ya email mein rakh lein.";
+    $("backupMsg").textContent = "✓ Backup downloaded. Keep a copy in Google Drive or email.";
     notice();
   };
   $("restore").onchange = async e => {
@@ -315,9 +315,9 @@
       const data = JSON.parse(await file.text());
       if (!data || !data.records) throw new Error("not a backup");
       db = K.merge(db, K.clean(data));
-      if (commit()) $("backupMsg").textContent = "✓ Restore ho gaya.";
+      if (commit()) $("backupMsg").textContent = "✓ Restored.";
     } catch (err) {
-      $("backupMsg").textContent = "Yeh Mera Khata ki backup file nahi hai.";
+      $("backupMsg").textContent = "This is not a Mera Khata backup file.";
     }
     e.target.value = "";
   };
@@ -326,7 +326,7 @@
     const last = +localStorage.getItem(BACKED) || 0;
     const due = !cloud() && K.live(db).length >= 5 && Date.now() - last > 14 * 864e5;
     $("notice").hidden = !due;
-    $("notice").textContent = "Data sirf is device par hai. Settings mein cloud backup lagayein ya backup download karein.";
+    $("notice").textContent = "Your data is only on this device. Set up cloud backup in Settings or download a backup.";
   }
 
   /* ---------- navigation ---------- */
@@ -351,9 +351,9 @@
 
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
-  if (cloud()) { $("repo").value = cloud().repo; $("token").placeholder = "Saved (badalne ke liye naya likhein)"; }
+  if (cloud()) { $("repo").value = cloud().repo; $("token").placeholder = "Saved (type a new one to replace it)"; }
   resetForm();
   setType("expense");
   notice();
-  if (cloud()) runSync(); else status("Is device par save hai");
+  if (cloud()) runSync(); else status("Saved on this device");
 })();

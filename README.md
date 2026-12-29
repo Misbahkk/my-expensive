@@ -1,29 +1,29 @@
 # Mera Khata
 
-Monthly expense, savings aur amanat tracker. Plain HTML/CSS/JS, koi build step nahi.
+Monthly expense, savings and money-held-for-others tracker. Plain HTML/CSS/JS with no build step.
 
-- Apni marzi ki categories, koi fixed budget nahi
-- Monthly aur total savings (2, 3, 5, 12 months ya sab)
-- Logon ki amanat / udhaar ka alag hisaab
-- Excel (.xlsx) download: ek mahina ya poora record
-- Offline chalta hai, phone par "Add to Home screen" ho sakta hai
+- Your own categories, no fixed budgets
+- Monthly and total savings (last 2, 3, 5, 12 months or all)
+- A separate balance for each person whose money you hold, or who owes you
+- Excel (.xlsx) download for one month or all records
+- Works offline and can be added to the phone home screen
 
-## GitHub Pages par deploy
+## Deployment
 
-Repo → **Settings → Pages → Source: Deploy from a branch → `main` / `(root)` → Save**.
+Every push to `main` runs the tests and deploys to GitHub Pages (`.github/workflows/pages.yml`).
 
-## Cloud backup lagana (ek dafa)
+## Cloud backup (one-time setup)
 
-App ki repo mein sirf code hota hai. Data ke liye **alag private repo** banayein.
+This repo holds only the code. Data goes to a **separate private repo**.
 
-1. github.com/new → naam `khata-data` → **Private** → "Add a README" tick karein → Create.
+1. Create a **private** repo named `khata-data` with a README.
 2. GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token.
 3. Repository access: **Only select repositories** → `khata-data`.
-4. Permissions → Repository permissions → **Contents: Read and write**. Baqi kuch nahi.
-5. App → Settings → Cloud backup mein `username/khata-data` aur token likhein → **Connect & sync**.
+4. Repository permissions → **Contents: Read and write**. Nothing else.
+5. In the app, open Settings → Cloud backup, enter `username/khata-data` and the token, then press **Connect & sync**.
 
-Har naye phone/laptop par step 5 dobara karein. Token expire ho to naya bana kar wahi likh dein.
-Token sirf aap ke browser mein save hota hai. Isay kisi ko na dein aur code mein kabhi na likhein.
+Repeat step 5 on each new phone or laptop. If the token expires, create a new one and enter it again.
+The token is stored only in your browser. Never share it or put it in the code.
 
 ## Test
 
